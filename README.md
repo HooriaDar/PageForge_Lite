@@ -76,6 +76,12 @@ Each bucket and node is a simulated page. Starting index pages are created witho
 
 The supplied tiny hash and B+tree dumps were also compared line by line with the generated streams. Their structure rows are `hash,3,4,2,2,1,30` and `btree,3,9,5,1,1,8,56`.
 
+Run the same checks again with:
+
+```powershell
+python scripts/verify_tiny.py
+```
+
 The current MinGW environment does not include its AddressSanitizer runtime (`ld` reports `cannot find -lasan`), so AddressSanitizer execution could not be verified here. The normal CMake build and the supplied tiny trace and index checks pass.
 
 ## Recreate the report experiment
