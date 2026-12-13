@@ -82,6 +82,16 @@ Run the same checks again with:
 python scripts/verify_tiny.py
 ```
 
+Both Python scripts accept `PAGEFORGE_BUILD_DIR` if the executables are in a different build folder. To check with Microsoft AddressSanitizer, use a Visual Studio Developer PowerShell with Ninja available:
+
+```powershell
+cmake -S . -B build-asan -G Ninja -DCMAKE_CXX_COMPILER=cl -DCMAKE_CXX_FLAGS=/fsanitize=address -DCMAKE_EXE_LINKER_FLAGS=/fsanitize=address
+cmake --build build-asan --config Release
+$env:PAGEFORGE_BUILD_DIR = (Resolve-Path build-asan).Path
+python scripts/verify_tiny.py
+python scripts/run_experiments.py
+```
+
 The current MinGW environment does not include its AddressSanitizer runtime (`ld` reports `cannot find -lasan`), so AddressSanitizer execution could not be verified here. The normal CMake build and the supplied tiny trace and index checks pass.
 
 ## Recreate the report experiment

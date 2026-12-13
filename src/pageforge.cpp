@@ -51,7 +51,7 @@ public:
     void OnMiss(int x) override {
         auto q=where.find(x);
         incoming_b2=false;drop_t1=false;bool ghost_hit=false;
-        if(q!=where.end()&&q->second==3){ghost_hit=true;p=std::min<double>(c,p+std::max<double>(static_cast<double>(b2.size())/std::max<std::size_t>(1,b1.size()),1));}
+        if(q!=where.end()&&q->second==3){ghost_hit=true;p=std::min<double>(static_cast<double>(c),p+std::max<double>(static_cast<double>(b2.size())/std::max<std::size_t>(1,b1.size()),1));}
         else if(q!=where.end()&&q->second==4){ghost_hit=true;p=std::max<double>(0,p-std::max<double>(static_cast<double>(b1.size())/std::max<std::size_t>(1,b2.size()),1));incoming_b2=true;}
         if(c==0)throw std::logic_error("zero-frame ARC");
         if(!ghost_hit){if(t1.size()+b1.size()==c){if(t1.size()<c){if(!b1.empty()){int d=b1.front();b1.pop_front();where.erase(d);}}else if(b1.empty())drop_t1=true;}

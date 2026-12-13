@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Check the exact tiny trace and index expectations supplied with the brief."""
 import pathlib
+import os
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build"
-if not (BUILD / ("sim.exe" if sys.platform == "win32" else "sim")).exists():
+BUILD = pathlib.Path(os.environ.get("PAGEFORGE_BUILD_DIR", ROOT / "build"))
+if not (BUILD / ("sim.exe" if sys.platform == "win32" else "sim")).exists() and "PAGEFORGE_BUILD_DIR" not in os.environ:
     BUILD = ROOT / "build-mingw"
 EXT = ".exe" if sys.platform == "win32" else ""
 

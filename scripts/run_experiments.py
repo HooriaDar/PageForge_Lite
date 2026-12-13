@@ -2,14 +2,15 @@
 """Run the 48 PageForge Lite workloads and create CSV, Markdown, and PNG results."""
 import csv
 import html
+import os
 import pathlib
 import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BIN = ROOT / "build"
-if not (BIN / ("sim.exe" if sys.platform == "win32" else "sim")).exists():
+BIN = pathlib.Path(os.environ.get("PAGEFORGE_BUILD_DIR", ROOT / "build"))
+if not (BIN / ("sim.exe" if sys.platform == "win32" else "sim")).exists() and "PAGEFORGE_BUILD_DIR" not in os.environ:
     BIN = ROOT / "build-mingw"
 SIM = BIN / ("sim.exe" if sys.platform == "win32" else "sim")
 INDEX = BIN / ("index_sim.exe" if sys.platform == "win32" else "index_sim")
