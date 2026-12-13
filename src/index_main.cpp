@@ -1,0 +1,4 @@
+#include "pageforge.hpp"
+#include <iostream>
+#include <stdexcept>
+int main(int argc,char**argv){try{if(argc<5||argc>6){std::cerr<<"usage: index_sim <ops_file> <hash|btree> <frames> <policy> [--dump]\n";return 2;}std::string kind=argv[2],pol=argv[4];auto frames=static_cast<std::size_t>(std::stoull(argv[3]));bool dump=argc==6&&std::string(argv[5])=="--dump";if(argc==6&&!dump)throw std::invalid_argument("unknown option");auto r=kind=="hash"?pf::run_hash(argv[1]):kind=="btree"?pf::run_btree(argv[1]):throw std::invalid_argument("index must be hash or btree");if(dump)for(auto x:r.accesses)std::cout<<x.page<<' '<<x.mode<<'\n';std::cout<<r.structure<<'\n';auto p=pf::make_policy(pol,frames);auto s=pf::run_pool(r.accesses,frames,*p);std::cout<<pf::pool_line(pol,frames,s)<<'\n';return 0;}catch(const std::exception&e){std::cerr<<"index_sim: "<<e.what()<<'\n';return 2;}}
