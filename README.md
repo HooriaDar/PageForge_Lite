@@ -102,4 +102,4 @@ After building, run:
 python scripts/run_experiments.py
 ```
 
-This executes the 48 runs specified in the brief and writes `results/results.csv`, `results/report.md`, `results/report.html`, and four PNG graphs. The HTML file is a print-friendly version of the report. The report records the measured results, policy and index discussion, client recommendations, and the simulation limitation. The large workload expected values are not included in the supplied files, so those results are reproducible measurements rather than comparisons against instructor reference numbers.
+This executes the 48 runs specified in the brief and writes `results/results.csv`, `results/report.md`, a print-styled `results/report.html`, a five-page `results/report.pdf`, and four PNG graphs. The report records the measured results, policy and index discussion, client recommendations, and the simulation limitation. The large workload expected values are not included in the supplied files, so those results are reproducible measurements rather than comparisons against instructor reference numbers.

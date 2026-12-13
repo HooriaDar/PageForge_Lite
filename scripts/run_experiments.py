@@ -165,7 +165,108 @@ code { font-family: Consolas, monospace; font-size: 7.7pt; }
 .new-page { page-break-before: always; }
 </style></head><body>"""+"\n".join(rendered)+"</body></html>"
     (out / "report.html").write_text(document, encoding="utf-8")
-    print(f"Wrote {len(rows)} runs to {out / 'results.csv'} and report to {out / 'report.md'}")
+
+    # Produce a fixed, five-page report as well as the Markdown and print-styled HTML.
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.ticker import PercentFormatter
+
+    def getrow(workload, frames, policy, index=""):
+        return next(r for r in rows if r["workload"] == workload and r["frames"] == frames
+                    and r["policy"] == policy and r["index"] == index)
+
+    def style_table(table, fontsize=7):
+        table.auto_set_font_size(False)
+        table.set_fontsize(fontsize)
+        for (row, _), cell in table.get_celld().items():
+            cell.set_edgecolor("#a8b8c0")
+            cell.set_linewidth(0.45)
+            if row == 0:
+                cell.set_facecolor("#e7f0f2")
+                cell.set_text_props(weight="bold", color="#143b5a")
+
+    def draw_hit_chart(ax, workload):
+        for frames, marker in [(32, "o"), (128, "s")]:
+            subset = [getrow(workload, frames, p) for p in POLICIES]
+            ax.plot(range(4), [r["hit_ratio"] for r in subset], marker=marker,
+                    linewidth=1.5, markersize=4, label=f"{frames} frames")
+        ax.set_xticks(range(4), [p.upper() for p in POLICIES], fontsize=7)
+        ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+        ax.set_ylim(0, 1)
+        ax.grid(axis="y", alpha=.25)
+        ax.legend(fontsize=7, frameon=False, loc="best")
+        ax.set_ylabel("Hit ratio", fontsize=7)
+
+    pdf_path = out / "report.pdf"
+    with PdfPages(pdf_path) as pdf:
+        # Page 1: all supplied buffer trace results and three policy comparison graphs.
+        fig = plt.figure(figsize=(8.5, 11), facecolor="white")
+        fig.text(.06, .965, "PageForge Lite: Experiment Results", fontsize=17, weight="bold", color="#143b5a")
+        fig.text(.06, .94, "48 runs · 32 and 128 frames · supplied traces and index operations", fontsize=9, color="#50616b")
+        fig.text(.06, .915, "Each table reports hits, misses, hit ratio, and dirty write-backs. Ratios use four decimals.", fontsize=8)
+        for idx, (name, label) in enumerate([("zipf_reads", "Zipf point reads"), ("scan_pollution", "Scan pollution"), ("mixed", "Mixed reads and writes")]):
+            y = .89 - idx * .285
+            ax_table = fig.add_axes([.06, y-.235, .42, .225]); ax_table.axis("off")
+            items = [getrow(name, f, p) for f in FRAMES for p in POLICIES]
+            cells = [[r["frames"], r["policy"], r["hits"], r["misses"], f"{r['hit_ratio']:.4f}", r["writebacks"]] for r in items]
+            tbl = ax_table.table(cellText=cells, colLabels=["Frames", "Policy", "Hits", "Misses", "Ratio", "WBs"], loc="center", cellLoc="center")
+            style_table(tbl, 6.8); tbl.scale(1, 1.18)
+            ax_plot = fig.add_axes([.55, y-.235, .39, .225]); draw_hit_chart(ax_plot, name)
+            ax_plot.set_title(label, fontsize=9, loc="left", color="#176b75", pad=3)
+        pdf.savefig(fig, bbox_inches="tight"); plt.close(fig)
+
+        # Page 2: all index workload counts, index comparison, and point-index graph.
+        fig = plt.figure(figsize=(8.5, 11), facecolor="white")
+        fig.text(.06, .965, "Index Workloads", fontsize=17, weight="bold", color="#143b5a")
+        index_rows = [r for r in rows if r["kind"] == "index"]
+        ax_table = fig.add_axes([.055, .55, .89, .38]); ax_table.axis("off")
+        cells=[]
+        for r in index_rows:
+            cells.append([r["workload"], r["index"], r["frames"], r["policy"], r["hits"], r["misses"], f"{r['hit_ratio']:.4f}", r["writebacks"], r.get("height", ""), r.get("pages", ""), r.get("accesses", "")])
+        tbl=ax_table.table(cellText=cells, colLabels=["Workload", "Index", "Frames", "Policy", "Hits", "Misses", "Ratio", "WBs", "Height", "Pages", "Accesses"], loc="center", cellLoc="center")
+        style_table(tbl, 5.9); tbl.scale(1, 1.12)
+        ax_plot=fig.add_axes([.08, .275, .84, .22])
+        for frames, index_type, marker, color in [(32,"hash","o","#176b75"),(32,"btree","s","#a15c20"),(128,"hash","o","#378b94"),(128,"btree","s","#d18b49")]:
+            subset=[getrow("idx_point",frames,p,index_type) for p in POLICIES]
+            ax_plot.plot(range(4),[r["hit_ratio"] for r in subset],marker=marker,color=color,linewidth=1.5,markersize=4,label=f"{index_type}, {frames}f")
+        ax_plot.set_xticks(range(4), [p.upper() for p in POLICIES], fontsize=7)
+        ax_plot.yaxis.set_major_formatter(PercentFormatter(1.0));ax_plot.set_ylim(0,1);ax_plot.grid(axis="y",alpha=.25)
+        ax_plot.set_title("Point index hit ratio", fontsize=9, loc="left", color="#176b75", pad=3)
+        ax_plot.legend(fontsize=6.6,frameon=False,ncol=4,loc="upper center")
+        comparison=("Hash point gets touch the directory and one bucket: two simulated page accesses per lookup. The large idx_point run creates 710 buckets plus directory page 0 (711 pages total) and generates 14,832 page accesses. Hash pages have no key order, so they cannot serve range scans.\n\n"
+                    "The B+tree point path touches one node per level. Its idx_point height is 6, so each get traverses six pages; it creates 936 nodes and generates 36,659 total accesses, including inserts and split maintenance. Linked leaves let it continue a range scan in key order. The simulator stores keys in memory and models page residency only.")
+        fig.text(.07,.23,comparison,fontsize=8.2,va="top",linespacing=1.22,wrap=True)
+        pdf.savefig(fig, bbox_inches="tight"); plt.close(fig)
+
+        # Pages 3 and 4: policy-specific measured causes across every workload.
+        policy_pages=[("Replacement Policies: LRU and Clock", ["lru","clock"]),
+                      ("Replacement Policies: LRU-2 and ARC", ["lru2","arc"])]
+        for title, names in policy_pages:
+            fig=plt.figure(figsize=(8.5,11),facecolor="white")
+            fig.text(.06,.965,title,fontsize=17,weight="bold",color="#143b5a")
+            for col,name in enumerate(names):
+                x=.07+col*.47
+                fig.text(x,.91,name.upper(),fontsize=12,weight="bold",color="#176b75")
+                ax_text=fig.add_axes([x,.12,.40,.74]);ax_text.axis("off")
+                ax_text.text(0,1,reasons[name],fontsize=9.2,va="top",linespacing=1.35,wrap=True)
+            pdf.savefig(fig,bbox_inches="tight");plt.close(fig)
+
+        # Page 5: recommendations with their capacity, index, and implementation costs.
+        edge_text=f"Edge device · 32 frames\nUse {edge[1].upper()} with extendible hash for point lookups. It averages {edge[0]:.4f} on the supplied 32-frame Zipf and hash idx_point runs, with a fixed two-page directory/bucket lookup. ARC keeps T1/T2 and B1/B2 lists plus ghost page IDs and does list work on access; Clock uses less history but has a lower hit ratio on this pair of workloads."
+        fast_text=f"Fast lookup · 128 frames\nUse ARC with the B+tree for the highest measured point-workload hit ratio. The 128-frame B+tree idx_point run reaches 0.7910, compared with 0.7714 for hash. The trade-off is a six-page lookup path and 936 nodes versus 711 hash pages. ARC also stores ghost IDs and updates lists on accesses."
+        analytics_text=f"Analytics · 128 frames\nUse ARC with the B+tree for range work. It averages {analytics[0]:.4f} across scan pollution and idx_range. The ordered linked leaves enable range scans; ARC's ghost history and list operations use extra metadata and work. ARC ties LRU-2 on scan pollution and does better on the range workload."
+        fig=plt.figure(figsize=(8.5,11),facecolor="white")
+        fig.text(.06,.965,"Client Recommendations and Limitation",fontsize=17,weight="bold",color="#143b5a")
+        for x,txt in [(.07,edge_text),(.37,fast_text),(.67,analytics_text)]:
+            ax_text=fig.add_axes([x,.58,.26,.31]);ax_text.axis("off")
+            ax_text.text(0,1,txt,fontsize=9.1,va="top",linespacing=1.35,wrap=True,bbox=dict(boxstyle="round,pad=.55",facecolor="#f2f7f8",edgecolor="#a8b8c0"))
+        fig.text(.07,.52,"Simulation limitation",fontsize=11,weight="bold",color="#176b75")
+        fig.text(.07,.48,"The simulator ignores elapsed time, disk bandwidth, page read latency, CPU costs, and concurrent clients. Hit ratio compares replacement decisions only and cannot predict wall-clock query time or real storage performance.",fontsize=9.5,va="top",wrap=True)
+        pdf.savefig(fig,bbox_inches="tight");plt.close(fig)
+
+    page_count = len(re.findall(rb"/Type\s*/Page\b", pdf_path.read_bytes()))
+    if page_count != 5:
+        raise RuntimeError(f"Expected a five-page report PDF, found {page_count} pages")
+    print(f"Wrote {len(rows)} runs, a {page_count}-page PDF, and the report artifacts under {out}")
 
 if __name__ == "__main__":
     main()
