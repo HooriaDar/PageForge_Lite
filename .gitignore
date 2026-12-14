@@ -1,4 +1,38 @@
+# CMake and native build output
 /build/
 /build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Compiled binaries and debug symbols
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# IDE and editor state
+.vs/
+.idea/
+*.user
+*.suo
+
+# Python tooling used for experiment/report generation
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Temporary browser profile used when printing the HTML report
+.edge-report-profile/
