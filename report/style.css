@@ -50,3 +50,5 @@ tr.group td { border-top: 1.2pt solid #000; }
 
 .small-table { width: 100%; font-size: 9.5pt; }
 .small-table td:first-child { text-align: left; }
+
+a { color: #000; text-decoration: none; }
