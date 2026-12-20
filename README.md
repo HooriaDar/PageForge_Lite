@@ -66,7 +66,8 @@ The MSVC AddressSanitizer needs the "C++ AddressSanitizer" component of Visual S
 The tests check `tiny.trace` against Table 5 of the brief, the tiny hash and B+tree `--dump` files against
 `expected/`, and some edge cases (dirty write-backs, ARC ghost hits, range scan over an empty leaf, bad input).
 
-`python scripts/verify_tiny.py` runs the same tiny checks on the built programs.
+`python scripts/verify_tiny.py` checks the built programs. For each index and policy it also runs
+the reference page accesses through `sim` and checks that `index_sim` reports the same buffer pool counters.
 
 ## Experiments and report
 

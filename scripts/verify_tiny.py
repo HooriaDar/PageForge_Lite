@@ -4,6 +4,7 @@
 - tiny.trace with 3 frames must match Table 5 for all four policies
 - the --dump of both tiny index files must match expected/ line by line
 - the structure lines must be hash,3,4,2,2,1,30 and btree,3,9,5,1,1,8,56
+- index pool counters must match a replay of the reference page accesses for each policy
 
 Usage: python scripts/verify_tiny.py   (after building into build/)
 """
@@ -43,13 +44,18 @@ def main():
         print(f"{'PASS' if ok else 'FAIL'} tiny.trace {policy}: {got[0] if got else '(no output)'}")
 
     for index, ops, expected_file, structure in INDEX_CASES:
-        expected = [line.strip() for line in (ROOT / "expected" / expected_file).read_text().splitlines()
+        reference = ROOT / "expected" / expected_file
+        expected = [line.strip() for line in reference.read_text().splitlines()
                     if line.strip() and not line.startswith("#")]
-        got = run([index_sim, ROOT / "traces" / ops, index, 3, "lru", "--dump"])
-        dump, got_structure = got[:-2], got[-2]
-        ok = dump == expected and got_structure == structure
-        failed += not ok
-        print(f"{'PASS' if ok else 'FAIL'} {ops}: {len(dump)} accesses, {got_structure}")
+        for policy in TABLE5:
+            pool = run([sim, reference, 3, policy])
+            got = run([index_sim, ROOT / "traces" / ops, index, 3, policy, "--dump"])
+            ok = len(pool) == 1 and got == expected + [structure] + pool
+            failed += not ok
+            print(f"{'PASS' if ok else 'FAIL'} {ops} {policy}")
+            if not ok:
+                print(f"  expected {len(expected)} accesses followed by {[structure] + pool}")
+                print(f"  received {len(got)} lines ending with {got[-2:]}")
 
     if failed:
         sys.exit(f"{failed} check(s) failed")
