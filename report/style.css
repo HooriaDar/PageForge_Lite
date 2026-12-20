@@ -13,7 +13,9 @@ body {
 h1 { font-size: 15pt; margin: 0 0 6pt; }
 h2 { font-size: 12.5pt; margin: 13pt 0 4pt; }
 p { margin: 0 0 6pt; text-align: justify; }
-code { font-family: "Courier New", monospace; font-size: 10pt; }
+/* identifiers (file names, programs, flags) in italic serif, same font as the text */
+code { font-family: inherit; font-size: inherit; font-style: italic; }
+.caption code { font-style: normal; }  /* captions are already italic */
 
 .page { page-break-after: always; }
 .page:last-child { page-break-after: auto; }

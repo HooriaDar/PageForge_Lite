@@ -27,9 +27,9 @@
 </table>
 <p class="meta"><b>Instructor:</b> Ahsan Shah</p>
 
-<p class="meta"><b>Course:</b> Advanced DBMS</p>
+<p class="meta"><b>Course:</b> CS342 Advanced DBMS</p>
 
-<p class="meta"><b>Date:</b> December 2026</p>
+<p class="meta"><b>Date:</b> December 20, 2026</p>
 
 </div>
 <!-- ============================ PAGE 2 ============================ -->
@@ -52,53 +52,53 @@ bold. <code>zipf_reads</code> and <code>scan_pollution</code> have no writes, so
 
 <div class="two-col">
 <div><table><tr><th>Trace</th><th>Frames</th><th>Policy</th><th>Hits</th><th>Misses</th><th>Hit ratio</th><th>WB</th></tr>
-<tr><td class='left'>zipf_reads</td><td>32</td><td class='left'>LRU</td><td>2350</td><td>2650</td><td>0.4700</td><td>0</td></tr>
+<tr><td class='left'><code>zipf_reads</code></td><td>32</td><td class='left'>LRU</td><td>2350</td><td>2650</td><td>0.4700</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>2249</td><td>2751</td><td>0.4498</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>2859</td><td>2141</td><td><b>0.5718</b></td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>2771</td><td>2229</td><td>0.5542</td><td>0</td></tr>
-<tr class="group"><td class='left'>zipf_reads</td><td>128</td><td class='left'>LRU</td><td>3616</td><td>1384</td><td>0.7232</td><td>0</td></tr>
+<tr class="group"><td class='left'><code>zipf_reads</code></td><td>128</td><td class='left'>LRU</td><td>3616</td><td>1384</td><td>0.7232</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>3565</td><td>1435</td><td>0.7130</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>3803</td><td>1197</td><td><b>0.7606</b></td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>3705</td><td>1295</td><td>0.7410</td><td>0</td></tr>
-<tr class="group"><td class='left'>scan_pollution</td><td>32</td><td class='left'>LRU</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
+<tr class="group"><td class='left'><code>scan_pollution</code></td><td>32</td><td class='left'>LRU</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>970</td><td>1530</td><td><b>0.3880</b></td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>970</td><td>1530</td><td><b>0.3880</b></td><td>0</td></tr>
-<tr class="group"><td class='left'>scan_pollution</td><td>128</td><td class='left'>LRU</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
+<tr class="group"><td class='left'><code>scan_pollution</code></td><td>128</td><td class='left'>LRU</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>850</td><td>1650</td><td>0.3400</td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>970</td><td>1530</td><td><b>0.3880</b></td><td>0</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>970</td><td>1530</td><td><b>0.3880</b></td><td>0</td></tr>
-<tr class="group"><td class='left'>mixed</td><td>32</td><td class='left'>LRU</td><td>1711</td><td>3789</td><td>0.3111</td><td>326</td></tr>
+<tr class="group"><td class='left'><code>mixed</code></td><td>32</td><td class='left'>LRU</td><td>1711</td><td>3789</td><td>0.3111</td><td>326</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>1663</td><td>3837</td><td>0.3024</td><td>331</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>2277</td><td>3223</td><td><b>0.4140</b></td><td>162</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>2175</td><td>3325</td><td>0.3955</td><td>208</td></tr>
-<tr class="group"><td class='left'>mixed</td><td>128</td><td class='left'>LRU</td><td>2475</td><td>3025</td><td>0.4500</td><td>205</td></tr>
+<tr class="group"><td class='left'><code>mixed</code></td><td>128</td><td class='left'>LRU</td><td>2475</td><td>3025</td><td>0.4500</td><td>205</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>2394</td><td>3106</td><td>0.4353</td><td>251</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>2872</td><td>2628</td><td><b>0.5222</b></td><td>88</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>2772</td><td>2728</td><td>0.5040</td><td>173</td></tr>
 </table></div>
 <div><table><tr><th>Ops file</th><th>Frames</th><th>Policy</th><th>Hits</th><th>Misses</th><th>Hit ratio</th><th>WB</th></tr>
-<tr><td class='left'>idx_point H</td><td>32</td><td class='left'>LRU</td><td>9780</td><td>5052</td><td>0.6594</td><td>2347</td></tr>
+<tr><td class='left'><code>idx_point</code> H</td><td>32</td><td class='left'>LRU</td><td>9780</td><td>5052</td><td>0.6594</td><td>2347</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>9717</td><td>5115</td><td>0.6551</td><td>2347</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>9398</td><td>5434</td><td>0.6336</td><td>2653</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>10082</td><td>4750</td><td><b>0.6797</b></td><td>2342</td></tr>
-<tr class="group"><td class='left'>idx_point H</td><td>128</td><td class='left'>LRU</td><td>11299</td><td>3533</td><td>0.7618</td><td>1753</td></tr>
+<tr class="group"><td class='left'><code>idx_point</code> H</td><td>128</td><td class='left'>LRU</td><td>11299</td><td>3533</td><td>0.7618</td><td>1753</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>11265</td><td>3567</td><td>0.7595</td><td>1753</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>10445</td><td>4387</td><td>0.7042</td><td>1883</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>11452</td><td>3380</td><td><b>0.7721</b></td><td>1734</td></tr>
-<tr class="group"><td class='left'>idx_point B</td><td>32</td><td class='left'>LRU</td><td>18057</td><td>18602</td><td>0.4926</td><td>3541</td></tr>
+<tr class="group"><td class='left'><code>idx_point</code> B</td><td>32</td><td class='left'>LRU</td><td>18057</td><td>18602</td><td>0.4926</td><td>3541</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>17351</td><td>19308</td><td>0.4733</td><td>3550</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>15240</td><td>21419</td><td>0.4157</td><td>3316</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>21002</td><td>15657</td><td><b>0.5729</b></td><td>3487</td></tr>
-<tr class="group"><td class='left'>idx_point B</td><td>128</td><td class='left'>LRU</td><td>27202</td><td>9457</td><td>0.7420</td><td>2769</td></tr>
+<tr class="group"><td class='left'><code>idx_point</code> B</td><td>128</td><td class='left'>LRU</td><td>27202</td><td>9457</td><td>0.7420</td><td>2769</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>26831</td><td>9828</td><td>0.7319</td><td>2797</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>19650</td><td>17009</td><td>0.5360</td><td>2437</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>28441</td><td>8218</td><td><b>0.7758</b></td><td>2700</td></tr>
-<tr class="group"><td class='left'>idx_range B</td><td>32</td><td class='left'>LRU</td><td>12196</td><td>14009</td><td>0.4654</td><td>3542</td></tr>
+<tr class="group"><td class='left'><code>idx_range</code> B</td><td>32</td><td class='left'>LRU</td><td>12196</td><td>14009</td><td>0.4654</td><td>3542</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>11766</td><td>14439</td><td>0.4490</td><td>3551</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>10503</td><td>15702</td><td>0.4008</td><td>3316</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>14109</td><td>12096</td><td><b>0.5384</b></td><td>3487</td></tr>
-<tr class="group"><td class='left'>idx_range B</td><td>128</td><td class='left'>LRU</td><td>17933</td><td>8272</td><td>0.6843</td><td>2771</td></tr>
+<tr class="group"><td class='left'><code>idx_range</code> B</td><td>128</td><td class='left'>LRU</td><td>17933</td><td>8272</td><td>0.6843</td><td>2771</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>Clock</td><td>17626</td><td>8579</td><td>0.6726</td><td>2801</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>LRU-2</td><td>13819</td><td>12386</td><td>0.5273</td><td>2435</td></tr>
 <tr><td class='left'></td><td></td><td class='left'>ARC</td><td>19106</td><td>7099</td><td><b>0.7291</b></td><td>2702</td></tr>
@@ -118,7 +118,7 @@ Right: index runs (H = extendible hash, B = B+tree).</p>
 <p class="caption">Figure 2. Hit ratio by policy on the index runs. The first two charts compare the hash and the
 B+tree on <code>idx_point</code>.</p>
 
-<h2>4. Comparing the two indexes</h2> <table class='small-table'><tr><th class='left'>idx_point</th><th>Extendible hash</th><th>B+tree</th></tr>
+<h2>4. Comparing the two indexes</h2> <table class='small-table'><tr><th class='left'><code>idx_point</code></th><th>Extendible hash</th><th>B+tree</th></tr>
 <tr><td>Pages created</td><td>711 (710 buckets + directory)</td><td>936 (682 leaves + 254 internal)</td></tr>
 <tr><td>Shape at the end</td><td>global depth 12</td><td>height 6</td></tr>
 <tr><td>Page accesses per lookup</td><td>2.0</td><td>6.0</td></tr>
@@ -127,7 +127,7 @@ B+tree on <code>idx_point</code>.</p>
 <tr><td>Misses with ARC, 128 frames</td><td>3,380</td><td>8,218</td></tr>
 <tr><td>Range scans</td><td>not possible</td><td>yes, through linked leaves</td></tr>
 </table>
-<p class='caption'>Table 2. The two indexes on idx_point.</p>
+<p class='caption'>Table 2. The two indexes on <code>idx_point</code>.</p>
 <p>A lookup in the hash always reads two pages, the directory and one bucket. A lookup in the B+tree reads one page
 per level, which is 6 pages at the end of the inserts. The hash created 711 pages and the B+tree
 created 936: about the same number of leaves as the hash has buckets, plus 254 internal nodes on
@@ -196,9 +196,9 @@ frames, so some frames always go to pages that are read once, while LRU-2 evicts
 <!-- ============================ PAGE 5 ============================ -->
 <div class="page">
 <h2>6. Recommendations</h2> <table><tr><th class='left'>Client</th><th>Frames</th><th>Policy</th><th>Index</th><th class='left'>Workloads used</th><th>Average hit ratio</th></tr>
-<tr><td class='left'>Edge device</td><td>32</td><td>ARC</td><td>Extendible hash</td><td class='left'>zipf_reads, idx_point (hash)</td><td>0.6169</td></tr>
-<tr><td class='left'>Fast-lookup application</td><td>128</td><td>ARC</td><td>Extendible hash</td><td class='left'>zipf_reads, mixed, idx_point (both)</td><td>0.6982</td></tr>
-<tr><td class='left'>Analytics user</td><td>128</td><td>ARC</td><td>B+tree</td><td class='left'>scan_pollution, idx_range</td><td>0.5585</td></tr>
+<tr><td class='left'>Edge device</td><td>32</td><td>ARC</td><td>Extendible hash</td><td class='left'><code>zipf_reads</code>, <code>idx_point</code> (hash)</td><td>0.6169</td></tr>
+<tr><td class='left'>Fast-lookup application</td><td>128</td><td>ARC</td><td>Extendible hash</td><td class='left'><code>zipf_reads</code>, <code>mixed</code>, <code>idx_point</code> (both)</td><td>0.6982</td></tr>
+<tr><td class='left'>Analytics user</td><td>128</td><td>ARC</td><td>B+tree</td><td class='left'><code>scan_pollution</code>, <code>idx_range</code></td><td>0.5585</td></tr>
 </table>
 <p class='caption'>Table 3. Our recommendation for each client.</p>
 <p><b>Edge device (32 frames).</b> We recommend <b>ARC with the extendible hash</b>. With 32 frames ARC had the

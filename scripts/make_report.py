@@ -24,7 +24,7 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from run_experiments import ROOT, find_program  # noqa: E402
 
-REPORT_DATE = "December 2026"
+REPORT_DATE = "December 20, 2026"
 POLICIES = ["lru", "clock", "lru2", "arc"]
 POLICY_NAMES = {"lru": "LRU", "clock": "Clock", "lru2": "LRU-2", "arc": "ARC"}
 # short names used in the placeholders, e.g. {zipf_32_arc}
@@ -208,8 +208,8 @@ def results_tables(rows):
     buffer_rows = [r for r in rows if not r["index"]]
     index_rows = [r for r in rows if r["index"]]
     head = ["Trace", "Frames", "Policy", "Hits", "Misses", "Hit ratio", "WB"]
-    left = table(buffer_rows, lambda r: r["workload"], head)
-    right = table(index_rows, lambda r: f"{r['workload']} {'H' if r['index'] == 'hash' else 'B'}",
+    left = table(buffer_rows, lambda r: f"<code>{r['workload']}</code>", head)
+    right = table(index_rows, lambda r: f"<code>{r['workload']}</code> {'H' if r['index'] == 'hash' else 'B'}",
                   ["Ops file"] + head[1:])
     return left, right
 
@@ -225,18 +225,18 @@ def index_compare_table(v):
         ("Misses with ARC, 128 frames", v["pth_128_arc_miss"], v["ptb_128_arc_miss"]),
         ("Range scans", "not possible", "yes, through linked leaves"),
     ]
-    html = ["<table class='small-table'><tr><th class='left'>idx_point</th><th>Extendible hash</th><th>B+tree</th></tr>"]
+    html = ["<table class='small-table'><tr><th class='left'><code>idx_point</code></th><th>Extendible hash</th><th>B+tree</th></tr>"]
     html += [f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows]
     html.append("</table>")
-    html.append("<p class='caption'>Table 2. The two indexes on idx_point.</p>")
+    html.append("<p class='caption'>Table 2. The two indexes on <code>idx_point</code>.</p>")
     return "\n".join(html)
 
 
 def recommend_table(v):
     rows = [
-        ("Edge device", 32, "ARC", "Extendible hash", "zipf_reads, idx_point (hash)", v["edge_arc"]),
-        ("Fast-lookup application", 128, "ARC", "Extendible hash", "zipf_reads, mixed, idx_point (both)", v["fast_arc"]),
-        ("Analytics user", 128, "ARC", "B+tree", "scan_pollution, idx_range", v["ana_arc"]),
+        ("Edge device", 32, "ARC", "Extendible hash", "<code>zipf_reads</code>, <code>idx_point</code> (hash)", v["edge_arc"]),
+        ("Fast-lookup application", 128, "ARC", "Extendible hash", "<code>zipf_reads</code>, <code>mixed</code>, <code>idx_point</code> (both)", v["fast_arc"]),
+        ("Analytics user", 128, "ARC", "B+tree", "<code>scan_pollution</code>, <code>idx_range</code>", v["ana_arc"]),
     ]
     html = ["<table><tr><th class='left'>Client</th><th>Frames</th><th>Policy</th><th>Index</th>"
             "<th class='left'>Workloads used</th><th>Average hit ratio</th></tr>"]
