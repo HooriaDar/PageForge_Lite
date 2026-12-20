@@ -10,33 +10,26 @@
 <div class="page cover">
 <img src="giki_logo.png" alt="GIKI logo">
 <p class="inst">Ghulam Ishaq Khan Institute of Engineering Sciences and Technology</p>
-
-<p class="fac">Faculty of Computer Science and Engineering</p>
-
-<p class="course">ADVANCED DBMS PROJECT</p>
-
-<p class="title">PageForge Lite</p>
-
-<p class="subtitle">A Buffer Pool and Index Simulator in C++</p>
-
-<table>
+  <p class="fac">Faculty of Computer Science and Engineering</p>
+  <p class="course">ADVANCED DBMS PROJECT</p>
+  <p class="title">PageForge Lite</p>
+  <p class="subtitle">A Buffer Pool and Index Simulator in C++</p>
+  <table>
 <tr><th class="left">Name</th><th>Registration No.</th></tr>
 <tr><td class="left">Syeda Fatima tu Zahra</td><td>2024625</td></tr>
 <tr><td class="left">Hasnat Nawaz</td><td>2024223</td></tr>
 <tr><td class="left">Hooria Dar</td><td>2024232</td></tr>
 </table>
 <p class="meta"><b>Instructor:</b> Ahsan Shah</p>
+  <p class="meta"><b>Course:</b> CS342 Advanced DBMS</p>
+  <p class="meta"><b>Date:</b> {report_date}</p>
 
-<p class="meta"><b>Course:</b> CS342 Advanced DBMS</p>
-
-<p class="meta"><b>Date:</b> {report_date}</p>
-<p class="meta"><b>Repository:</b> <a href="https://github.com/HooriaDar/PageForge_Lite">github.com/HooriaDar/PageForge_Lite</a></p>
-
-</div>
+<p class="meta"><b>Repository:</b>
+<a href="https://github.com/HooriaDar/PageForge_Lite">github.com/HooriaDar/PageForge_Lite</a></p>
+  </div>
 <!-- ============================ PAGE 2 ============================ -->
 <div class="page">
 <h2>1. What we built and how we checked it</h2>
-
 <p>We wrote two C++17 programs. <code>sim</code> runs a trace of page accesses through a buffer pool using one of
 four replacement policies: LRU, Clock, LRU-2 and ARC. <code>index_sim</code> builds an extendible hash or a B+tree,
 turns every bucket or node visit into a page access, and sends those accesses through the same buffer pool and
@@ -45,49 +38,42 @@ numbers in Table 5 of the brief for <code>tiny.trace</code>. The <code>--dump</c
 matches the expected files line by line, and the structure lines are <code>{tiny_hash}</code> and
 <code>{tiny_btree}</code>. We also wrote GoogleTest tests for each policy and both indexes, and ran all tests and
 all 48 runs under AddressSanitizer with no errors.</p>
-
-<h2>2. Results of all 48 runs</h2>
-
+  <h2>2. Results of all 48 runs</h2>
 <p>Table 1 lists every run. The hit ratio is hits / (hits + misses). The best hit ratio in each group of four is in
 bold. <code>zipf_reads</code> and <code>scan_pollution</code> have no writes, so they have no write-backs.</p>
-
-<div class="two-col">
+  <div class="two-col">
 <div>{buffer_table}</div>
 <div>{index_table}</div>
 </div>
 <p class="caption">Table 1. Hits, misses, hit ratio and write-backs for all 48 runs. Left: buffer pool traces.
 Right: index runs (H = extendible hash, B = B+tree).</p>
-
-</div>
+  </div>
 <!-- ============================ PAGE 3 ============================ -->
 <div class="page">
 <h2>3. Graphs</h2>
 <div class="figure"><img src="../results/fig_buffer_traces.png" alt="Hit ratio on the buffer traces"></div>
 <p class="caption">Figure 1. Hit ratio by policy on the three buffer pool traces.</p>
-
-<div class="figure"><img src="../results/fig_index_runs.png" alt="Hit ratio on the index runs"></div>
+  <div class="figure"><img src="../results/fig_index_runs.png" alt="Hit ratio on the index runs"></div>
 <p class="caption">Figure 2. Hit ratio by policy on the index runs. The first two charts compare the hash and the
 B+tree on <code>idx_point</code>.</p>
-
-<h2>4. Comparing the two indexes</h2> {index_compare_table}
+  <h2>4. Comparing the two indexes</h2> {index_compare_table}
 <p>A lookup in the hash always reads two pages, the directory and one bucket. A lookup in the B+tree reads one page
 per level, which is {bt_height} pages at the end of the inserts. The hash created {hash_pages} pages and the B+tree
 created {bt_nodes}: about the same number of leaves as the hash has buckets, plus {bt_internal} internal nodes on
-top. In total the B+tree made {acc_ratio} times as many page accesses as the hash on <code>idx_point</code>. With
-ARC and 128 frames the two hit ratios are almost the same ({pth_128_arc} and {ptb_128_arc}). This is because the
-root and the top levels of the tree are read on every lookup and stay in memory. But since the B+tree makes more
-accesses, it still had more misses, and each miss is a disk read. So for point lookups the hit ratio alone makes
-the B+tree look better than it is. Only the B+tree can answer range scans. The hash picks a bucket from the low
-bits of the key. Keys that are next to each other end up in unrelated buckets, so finding a range would mean
-reading every bucket. B+tree leaves are sorted and linked, so a scan goes down to the leaf for <i>lo</i> once and
-then reads leaves to the right. On <code>idx_range</code> each scan returned about {rng_keys_per} keys and read
-about {rng_pages_per} pages.</p>
-
-</div>
+top. In total the B+tree made {acc_ratio} times as many page accesses as the hash on <code>idx_point</code>. Over
+the whole file with ARC and 128 frames the two hit ratios are almost the same ({pth_128_arc} and {ptb_128_arc}),
+because the root and the top levels of the tree are read on every lookup and stay in memory. But the B+tree makes
+more accesses, so it has more misses, and each miss is a disk read. If we count only the {lk_gets} lookups after
+the inserts, the hash is ahead on both: {lk_pth_128_arc} with {lk_pth_128_arc_miss} misses, against
+{lk_ptb_128_arc} with {lk_ptb_128_arc_miss} misses for the B+tree. Only the B+tree can answer range scans. The hash
+picks a bucket from the low bits of the key. Keys that are next to each other end up in unrelated buckets, so
+finding a range would mean reading every bucket. B+tree leaves are sorted and linked, so a scan goes down to the
+leaf for <i>lo</i> once and then reads leaves to the right. On <code>idx_range</code> each scan returned about
+{rng_keys_per} keys and read about {rng_pages_per} pages.</p>
+  </div>
 <!-- ============================ PAGE 4 ============================ -->
 <div class="page">
 <h2>5. Why each policy wins or loses</h2>
-
 <p><b>LRU.</b> LRU keeps the pages that were used most recently. On <code>zipf_reads</code> it got {zipf_32_lru}
 (32 frames) and {zipf_128_lru} (128 frames), below LRU-2 and ARC, because it only looks at the last access. A cold
 page that is read once still pushes out a hot page that was not used for a short time. On
@@ -99,7 +85,6 @@ had {mixed_32_lru_wb} write-backs there at 32 frames, because dirty hot pages ke
 again. On the index runs LRU came second. The B+tree root and top levels are read on every operation, so they stay
 at the recent end. But leaves that are read only once push out lower internal nodes that are needed again soon.</p>
 
-
 <p><b>Clock.</b> Clock is a cheaper version of LRU. It keeps one reference bit per frame and does not move anything
 on a hit. It was a little below LRU on every workload except <code>scan_pollution</code>, where both got
 {scan_32_clock}. For example it got {zipf_32_clock} against {zipf_32_lru} for LRU on <code>zipf_reads</code> with
@@ -107,7 +92,6 @@ on a hit. It was a little below LRU on every workload except <code>scan_pollutio
 an access was. When most bits are 1, the hand clears them all in one pass. After that it evicts pages in frame
 order, so a hot page can be evicted just because the hand reached it first. Clock also had the most write-backs on
 <code>mixed</code> ({mixed_32_clock_wb} at 32 frames and {mixed_128_clock_wb} at 128).</p>
-
 
 <p><b>LRU-2.</b> LRU-2 was the best policy on the plain traces: {zipf_32_lru2} and {zipf_128_lru2} on
 <code>zipf_reads</code>, {mixed_32_lru2} and {mixed_128_lru2} on <code>mixed</code>, and {scan_32_lru2} on
@@ -122,7 +106,6 @@ becomes the first victim at the next miss. We counted this in the B+tree run wit
 {lru2_evictions} evictions, the victim was the page loaded on the miss just before. The other frames stay filled
 with pages that got two accesses some time ago, so the pool hardly changes even when the pages in use change.</p>
 
-
 <p><b>ARC.</b> ARC was the best policy on all six index runs: {pth_32_arc} and {pth_128_arc} on the hash,
 {ptb_32_arc} and {ptb_128_arc} on the B+tree, and {rng_32_arc} and {rng_128_arc} on <code>idx_range</code>. T1
 holds pages seen once and T2 holds pages seen at least twice. Leaves that are read once stay in T1 and leave
@@ -133,8 +116,7 @@ and <i>p</i> changes, so ARC adjusts to the workload. On <code>scan_pollution</c
 in T2 are safe. On <code>zipf_reads</code> and <code>mixed</code> it came second, a little below LRU-2
 ({zipf_32_arc} against {zipf_32_lru2} on <code>zipf_reads</code> with 32 frames). ARC lets T1 keep about <i>p</i>
 frames, so some frames always go to pages that are read once, while LRU-2 evicts those pages first.</p>
-
-</div>
+  </div>
 <!-- ============================ PAGE 5 ============================ -->
 <div class="page">
 <h2>6. Recommendations</h2> {recommend_table}
@@ -143,19 +125,22 @@ best average hit ratio on this client's workloads ({edge_arc}, against {edge_lru
 and {edge_clock} for Clock). The client only does point lookups, so it does not need a B+tree. A hash lookup reads
 2 pages instead of {bt_height}, and with 32 frames the hash got {pth_32_arc} while the B+tree got {ptb_32_arc}.
 <i>Cost:</i> ARC keeps up to 2c = 64 page ids (32 resident pages and up to 32 ghosts) in four lists, plus a hash
-map to find each id. Every access moves at most one id between lists, which is a fixed amount of work. If even this
-is too much memory, Clock is the fallback. It needs only 32 bits and almost no work on a hit, but its average hit
-ratio is lower.</p>
+map to find each id. A hit moves one page to the end of T2. A miss can do up to three list operations: drop one
+ghost, move the victim into B1 or B2, and add the new page. Each of these takes constant time on average, so the
+work per access stays small. If even this is too much memory, Clock is the fallback. It keeps one reference bit per
+frame plus a table of which page is in which frame, and a hit only sets a bit, but its average hit ratio is
+lower.</p>
 
-
-<p><b>Fast-lookup application (128 frames).</b> We recommend <b>ARC with the extendible hash</b>. ARC has the best
-average hit ratio ({fast_arc}). LRU-2 is a little better on <code>zipf_reads</code> and <code>mixed</code>, but it
-drops to {pth_128_lru2} on the hash and {ptb_128_lru2} on the B+tree, so it is not safe for this client. We pick
-the hash because its hit ratio with ARC is almost the same as the B+tree ({pth_128_arc} against {ptb_128_arc}), but
-it makes far fewer page accesses. So it had {pth_128_arc_miss} misses against {ptb_128_arc_miss}. <i>Cost:</i> ARC
-keeps up to 256 page ids and does a fixed amount of work per access. The hash directory grew to
-2<sup>{hash_depth}</sup> = {dir_entries} entries, which also needs memory.</p>
-
+<p><b>Fast-lookup application (128 frames).</b> We recommend <b>ARC with the extendible hash</b>. This client cares
+about lookups, so we also measured only the {lk_gets} lookups after the inserts. There, ARC with the hash had the
+highest hit ratio of all eight policy and index pairs: {lk_pth_128_arc} with {lk_pth_128_arc_miss} misses. ARC with
+the B+tree got {lk_ptb_128_arc} but had {lk_ptb_128_arc_miss} misses, because each B+tree lookup reads {bt_height}
+pages instead of 2. Over all of this client's workloads ARC also has the best average ({fast_arc}). LRU-2 is a
+little better on <code>zipf_reads</code> and <code>mixed</code>, but it drops to {pth_128_lru2} on the hash and
+{ptb_128_lru2} on the B+tree, so it is not safe for this client. <i>Cost:</i> ARC keeps up to 256 page ids (128
+resident and up to 128 ghosts) plus a hash map, and does the same small, constant number of list operations per
+access as above. The hash directory grew to 2<sup>{hash_depth}</sup> = {dir_entries} entries, which also needs
+memory.</p>
 
 <p><b>Analytics user (128 frames).</b> We recommend <b>ARC with the B+tree</b>. This client needs range scans, so
 the B+tree is the only choice. On <code>scan_pollution</code>, ARC and LRU-2 both keep the hot pages during the
@@ -163,15 +148,12 @@ scan ({scan_128_arc} against {scan_128_lru} for LRU and Clock). On <code>idx_ran
 while LRU-2 got only {rng_128_lru2}, so ARC is the only policy that does well on both workloads. <i>Cost:</i> the
 same ARC lists as above (up to 256 ids), and the B+tree uses {bt_nodes} pages against {hash_pages} for the hash.
 Each range scan also reads about {rng_pages_per} pages.</p>
-
-<h2>7. Limitation</h2>
-
+  <h2>7. Limitation</h2>
 <p>Our simulation ignores time and disk speed. Every miss counts the same. On a real disk, reading the next page of
 a sequential scan is much faster than a random read, and a real system would read scan pages ahead of time. So a
 higher hit ratio does not always mean faster queries. For example, the scan pages in <code>scan_pollution</code>
 would cost less in practice than our numbers suggest. A policy with a slightly lower hit ratio could still give
 faster queries if its misses are mostly sequential.</p>
-
-</div>
+  </div>
 </body>
 </html>

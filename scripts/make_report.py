@@ -86,6 +86,26 @@ def inserts_only_accesses(index_sim, ops_file, index):
     return int(structure.split(",")[-1])
 
 
+def lookup_phase(index_sim, ops_file, index, frames, policy):
+    """Hits and misses during only the lookups that come after the inserts.
+    The pool sees the same accesses in the same order for the inserts in both
+    runs, so (full run) - (inserts-only run) gives the lookup part."""
+    lines = [line for line in open(ops_file) if line.strip() and not line.startswith("#")]
+    first_get = next(i for i, line in enumerate(lines) if not line.startswith("I "))
+    if any(line.startswith("I ") for line in lines[first_get:]):
+        sys.exit("lookup_phase needs all inserts before the lookups")
+    with tempfile.NamedTemporaryFile("w", suffix=".ops", delete=False) as tmp:
+        tmp.writelines(lines[:first_get])
+        name = tmp.name
+    try:
+        full = run([index_sim, ops_file, index, frames, policy])[-1].split(",")
+        ins = run([index_sim, name, index, frames, policy])[-1].split(",")
+    finally:
+        os.remove(name)
+    hits, misses = int(full[2]) - int(ins[2]), int(full[3]) - int(ins[3])
+    return hits, misses
+
+
 def count_ops(ops_file, kind):
     return sum(1 for line in open(ops_file) if line.startswith(kind + " "))
 
@@ -127,6 +147,14 @@ def collect_values(rows):
     rng_ins = inserts_only_accesses(index_sim, range_ops, "btree")
     scan_acc = rng_acc - rng_ins - count_ops(range_ops, "G") * height
     v.update(rng_keys_per=round(rng_keys / scans), rng_pages_per=round(scan_acc / scans))
+
+    # lookup-only results on idx_point (used for the fast-lookup client)
+    v["lk_gets"] = f"{gets:,}"
+    for short, index in (("pth", "hash"), ("ptb", "btree")):
+        for policy in POLICIES:
+            hits, misses = lookup_phase(index_sim, point_ops, index, 128, policy)
+            v[f"lk_{short}_128_{policy}"] = f"{hits / (hits + misses):.4f}"
+            v[f"lk_{short}_128_{policy}_miss"] = f"{misses:,}"
 
     tiny = ROOT / "traces"
     v["tiny_hash"] = run([index_sim, tiny / "idx_tiny_hash.ops", "hash", 3, "lru"])[0]
@@ -179,6 +207,10 @@ def check_claims(v):
         ("hash lookup reads 2 pages, B+tree reads height pages",
          float(v["hash_get_acc"]) == 2.0 and float(v["bt_get_acc"]) == float(v["bt_height"])),
         ("LRU-2 mostly evicts the page it just loaded", float(v["lru2_pct"].rstrip("%")) > 90),
+        ("lookups only, 128 frames: ARC with the hash is best of all 8 pairs",
+         max(((float(v[f"lk_{s}_128_{p}"]), s, p) for s in ("pth", "ptb") for p in POLICIES))[1:] == ("pth", "arc")),
+        ("lookups only, ARC 128: hash has fewer misses than the B+tree",
+         int(v["lk_pth_128_arc_miss"].replace(",", "")) < int(v["lk_ptb_128_arc_miss"].replace(",", ""))),
     ]
     failed = [name for name, ok in claims if not ok]
     for name in failed:
@@ -222,7 +254,9 @@ def index_compare_table(v):
         ("Page accesses per lookup", v["hash_get_acc"], v["bt_get_acc"]),
         ("Page accesses per insert (average)", v["hash_ins_per"], v["bt_ins_per"]),
         ("Total page accesses", v["hash_acc"], v["bt_acc"]),
-        ("Misses with ARC, 128 frames", v["pth_128_arc_miss"], v["ptb_128_arc_miss"]),
+        ("Misses with ARC, 128 frames (whole file)", v["pth_128_arc_miss"], v["ptb_128_arc_miss"]),
+        (f"Lookups only ({v['lk_gets']}), ARC, 128 frames", f"{v['lk_pth_128_arc']} ({v['lk_pth_128_arc_miss']} misses)",
+         f"{v['lk_ptb_128_arc']} ({v['lk_ptb_128_arc_miss']} misses)"),
         ("Range scans", "not possible", "yes, through linked leaves"),
     ]
     html = ["<table class='small-table'><tr><th class='left'><code>idx_point</code></th><th>Extendible hash</th><th>B+tree</th></tr>"]

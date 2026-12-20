@@ -50,6 +50,19 @@ cmake --build build
 cd build && ctest --output-on-failure
 ```
 
+On Windows with Visual Studio (a multi-config generator), build and test from a
+**Developer PowerShell for VS**, so the MSVC AddressSanitizer runtime DLL is on `PATH`, and pass the
+configuration to CTest:
+
+```
+cmake -S . -B build -DPAGEFORGE_BUILD_TESTS=ON -DPAGEFORGE_ASAN=ON
+cmake --build build --config RelWithDebInfo
+ctest --test-dir build -C RelWithDebInfo --output-on-failure
+```
+
+The MSVC AddressSanitizer needs the "C++ AddressSanitizer" component of Visual Studio. The programs are then in
+`build/RelWithDebInfo/`, so set `PAGEFORGE_BUILD_DIR` to that folder for the scripts.
+
 The tests check `tiny.trace` against Table 5 of the brief, the tiny hash and B+tree `--dump` files against
 `expected/`, and some edge cases (dirty write-backs, ARC ghost hits, range scan over an empty leaf, bad input).
 
@@ -62,10 +75,10 @@ python scripts/run_experiments.py   # 48 runs -> results/results.csv and the two
 python scripts/make_report.py       # fills report/template.html -> report/report.html and the PDF
 ```
 
-The scripts look for the programs in `build/` (set `PAGEFORGE_BUILD_DIR` to use another folder). The graphs need
-matplotlib. The PDF is printed with Microsoft Edge or Chrome in headless mode. All numbers in the report come from
-`results/results.csv`, and `make_report.py` prints a warning if a comparison written in the text no longer matches
-the results.
+The scripts look for the programs in `build/` or `build/Release/` (set `PAGEFORGE_BUILD_DIR` to use another
+folder). The graphs need matplotlib. The PDF is printed with Microsoft Edge or Chrome in headless mode. All numbers
+in the report come from `results/results.csv` or from running the programs again (for example the lookup-only
+numbers), and `make_report.py` prints a warning if a comparison written in the text no longer matches the results.
 
 ## Code layout
 
