@@ -52,6 +52,9 @@ if(PAGEFORGE_BUILD_TESTS)
   find_package(GTest QUIET)
   if(NOT GTest_FOUND)
     # GoogleTest is not installed, download it
+    if(POLICY CMP0135)
+      cmake_policy(SET CMP0135 NEW)
+    endif()
     include(FetchContent)
     FetchContent_Declare(googletest
       URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip)
