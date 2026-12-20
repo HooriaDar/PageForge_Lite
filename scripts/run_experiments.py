@@ -97,7 +97,7 @@ def draw_figures(rows, out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, 3, figsize=(10, 3.1))
+    fig, axes = plt.subplots(1, 3, figsize=(10, 2.75))
     for ax, trace in zip(axes, TRACES):
         bar_chart(ax, [r for r in rows if r["workload"] == trace], f"{trace}.trace")
     axes[0].legend(fontsize=7, loc="upper left")
@@ -105,7 +105,7 @@ def draw_figures(rows, out):
     fig.savefig(out / "fig_buffer_traces.png", dpi=200)
     plt.close(fig)
 
-    fig, axes = plt.subplots(1, 3, figsize=(10, 3.1))
+    fig, axes = plt.subplots(1, 3, figsize=(10, 2.75))
     titles = {("idx_point", "hash"): "idx_point, extendible hash",
               ("idx_point", "btree"): "idx_point, B+tree",
               ("idx_range", "btree"): "idx_range, B+tree"}
