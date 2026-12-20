@@ -6,13 +6,12 @@
 
 namespace pf {
 
-std::vector<Access> ReadTrace(const std::string& path) {
+void ForEachAccess(const std::string& path, const std::function<void(Access)>& visit) {
     std::ifstream in(path);
     if (!in) {
         throw std::runtime_error("cannot open trace file: " + path);
     }
 
-    std::vector<Access> accesses;
     std::string line;
     int line_no = 0;
     while (std::getline(in, line)) {
@@ -36,8 +35,16 @@ std::vector<Access> ReadTrace(const std::string& path) {
         if (!ok) {
             throw std::runtime_error("bad trace line " + std::to_string(line_no) + ": " + line);
         }
-        accesses.push_back({page, mode[0]});
+        visit({page, mode[0]});
     }
+    if (in.bad()) {
+        throw std::runtime_error("error reading trace file: " + path);
+    }
+}
+
+std::vector<Access> ReadTrace(const std::string& path) {
+    std::vector<Access> accesses;
+    ForEachAccess(path, [&](Access access) { accesses.push_back(access); });
     return accesses;
 }
 

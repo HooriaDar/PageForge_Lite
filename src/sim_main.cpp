@@ -23,10 +23,10 @@ int main(int argc, char** argv) {
         const std::string policy_name = argv[3];
 
         std::unique_ptr<pf::ReplacementPolicy> policy = pf::MakePolicy(policy_name, frames);
-        std::vector<pf::Access> trace = pf::ReadTrace(trace_file);
-
         pf::BufferPool pool(frames, *policy);
-        pool.Run(trace);
+        pf::ForEachAccess(trace_file, [&](pf::Access access) {
+            pool.AccessPage(access.page, access.mode);
+        });
         std::cout << pf::PoolLine(policy_name, frames, pool.Stats()) << '\n';
     } catch (const std::exception& e) {
         std::cerr << "sim: " << e.what() << '\n';

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@ struct Access {
 
 // Reads a trace file with one "<page_id> <R|W>" per line.
 // Blank lines and lines starting with '#' are skipped.
+void ForEachAccess(const std::string& path, const std::function<void(Access)>& visit);
 std::vector<Access> ReadTrace(const std::string& path);
 
 }  // namespace pf
