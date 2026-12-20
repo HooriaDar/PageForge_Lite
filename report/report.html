@@ -30,14 +30,14 @@
 <!-- ============================ PAGE 2 ============================ -->
 <div class="page">
 <h2>1. What we built and how we checked it</h2>
-<p>We wrote two C++17 programs. <code>sim</code> runs a trace of page accesses through a buffer pool using one of
-four replacement policies: LRU, Clock, LRU-2 and ARC. <code>index_sim</code> builds an extendible hash or a B+tree,
-turns every bucket or node visit into a page access, and sends those accesses through the same buffer pool and
-policy classes. Before running the experiments we checked our output against the brief. All four policies give the
-numbers in Table 5 of the brief for <code>tiny.trace</code>. The <code>--dump</code> of both tiny index files
-matches the expected files line by line, and the structure lines are <code>hash,3,4,2,2,1,30</code> and
-<code>btree,3,9,5,1,1,8,56</code>. We also wrote GoogleTest tests for each policy and both indexes, and ran all tests and
-all 48 runs under AddressSanitizer with no errors.</p>
+<p>Our C++17 simulator <code>sim</code> reads one trace access at a time and applies it immediately, so it can
+process a trace without storing the whole file in memory. The four policies (LRU, Clock, LRU-2 and ARC) all
+match Table 5 of the brief on <code>tiny.trace</code>. The second program, <code>index_sim</code>, sends hash
+bucket and B+tree node accesses through the same buffer pool. For both tiny index files, the page sequences
+match the supplied references and the structure lines are <code>hash,3,4,2,2,1,30</code> and <code>btree,3,9,5,1,1,8,56</code>.
+Replaying each reference through <code>sim</code> also gives the same hits, misses, evictions and write-backs
+as <code>index_sim</code> under all four policies. We ran the GoogleTest suite and all 48 experiments under
+AddressSanitizer with no errors.</p>
   <h2>2. Results of all 48 runs</h2>
 <p>Table 1 lists every run. The hit ratio is hits / (hits + misses). The best hit ratio in each group of four is in
 bold. <code>zipf_reads</code> and <code>scan_pollution</code> have no writes, so they have no write-backs.</p>
