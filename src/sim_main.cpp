@@ -1,4 +1,36 @@
-#include "pageforge.hpp"
+// Buffer pool simulator.
+// Usage: sim <trace_file> <frames> <policy>
+// Prints: <policy>,<frames>,<hits>,<misses>,<evictions>,<writebacks>,<hit_ratio>
+
 #include <iostream>
 #include <stdexcept>
-int main(int argc,char**argv){try{if(argc!=4){std::cerr<<"usage: sim <trace_file> <frames> <policy>\n";return 2;}auto f=static_cast<std::size_t>(std::stoull(argv[2]));auto p=pf::make_policy(argv[3],f);auto s=pf::run_pool(pf::read_trace(argv[1]),f,*p);std::cout<<pf::pool_line(argv[3],f,s)<<'\n';return 0;}catch(const std::exception&e){std::cerr<<"sim: "<<e.what()<<'\n';return 2;}}
+#include <string>
+
+#include "buffer_pool.hpp"
+#include "policy.hpp"
+#include "trace.hpp"
+
+int main(int argc, char** argv) {
+    if (argc != 4) {
+        std::cerr << "usage: sim <trace_file> <frames> <policy>\n"
+                  << "policy = lru | clock | lru2 | arc\n";
+        return 2;
+    }
+
+    try {
+        const std::string trace_file = argv[1];
+        const std::size_t frames = pf::ParseFrames(argv[2]);
+        const std::string policy_name = argv[3];
+
+        std::unique_ptr<pf::ReplacementPolicy> policy = pf::MakePolicy(policy_name, frames);
+        std::vector<pf::Access> trace = pf::ReadTrace(trace_file);
+
+        pf::BufferPool pool(frames, *policy);
+        pool.Run(trace);
+        std::cout << pf::PoolLine(policy_name, frames, pool.Stats()) << '\n';
+    } catch (const std::exception& e) {
+        std::cerr << "sim: " << e.what() << '\n';
+        return 2;
+    }
+    return 0;
+}
